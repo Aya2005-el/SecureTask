@@ -12,7 +12,6 @@ jobs:
   secrets:
     name: Gitleaks (secrets)
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
         with:
@@ -52,7 +51,6 @@ jobs:
   sca:
     name: Trivy (dépendances)
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - name: Scan des dépendances
@@ -61,6 +59,7 @@ jobs:
           scan-type: fs
           scanners: vuln
           severity: HIGH,CRITICAL
+          exit-code: "1"
           format: json
           output: trivy-report.json
       - uses: actions/upload-artifact@v4
