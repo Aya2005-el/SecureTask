@@ -1,0 +1,30 @@
+name: IaC
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checkov:
+    name: Checkov (IaC)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Checkov
+        run: |
+          pip install checkov
+          checkov -d infra --output cli --output json --output-file-path console,checkov-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: checkov-report
+          path: checkov-report.json/
+          if-no-files-found: ignore
