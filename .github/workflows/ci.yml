@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer les dépendances
+        run: pip install -r requirements-dev.txt
+
+      - name: Tests unitaires
+        run: python -m pytest -v
+
+      - name: Analyse SAST (Bandit)
+        run: bandit -r app
+
+      - name: Build de l'image Docker
+        run: docker build -t securetask:${{ github.sha }} .
