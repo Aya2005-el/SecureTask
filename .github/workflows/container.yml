@@ -1,0 +1,60 @@
+name: Container
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  hadolint:
+    name: Hadolint (Dockerfile)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: Dockerfile
+          format: json
+          output-file: hadolint-report.json
+          no-fail: true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hadolint-report
+          path: hadolint-report.json
+          if-no-files-found: ignore
+
+  image:
+    name: Image (Trivy + SBOM)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build de l'image
+        run: docker build -t securetask:${{ github.sha }} .
+      - name: Scan de l'image (Trivy)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: securetask:${{ github.sha }}
+          severity: HIGH,CRITICAL
+          format: json
+          output: trivy-image-report.json
+      - name: SBOM (Syft, CycloneDX)
+        uses: anchore/sbom-action@v0
+        with:
+          image: securetask:${{ github.sha }}
+          format: cyclonedx-json
+          output-file: sbom.cdx.json
+          upload-artifact: false
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: image-reports
+          path: |
+            trivy-image-report.json
+            sbom.cdx.json
+          if-no-files-found: ignore
