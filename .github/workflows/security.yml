@@ -49,19 +49,20 @@ jobs:
           path: semgrep-report.json
           if-no-files-found: ignore
 
-  sca:
+    sca:
     name: Trivy (dépendances)
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
-      - name: Installer Trivy
-        run: |
-          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin v0.58.1
       - name: Scan des dépendances
-        run: |
-          trivy fs --scanners vuln --severity HIGH,CRITICAL --format json --output trivy-report.json .
-          trivy fs --scanners vuln --severity HIGH,CRITICAL .
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: fs
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          format: json
+          output: trivy-report.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
