@@ -1,0 +1,230 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SecureTask - Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="layout">
+
+        <!-- MENU LATERAL -->
+        <aside class="sidebar">
+
+            <h2>SecureTask</h2>
+
+            <nav>
+                <a href="/" class="active">Dashboard</a>
+                <a href="#tasks">Mes tâches</a>
+                <a href="#">Profil</a>
+            </nav>
+
+            <form action="{{ url_for('main.logout') }}"
+                  method="POST">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit">
+                    Déconnexion
+                </button>
+
+            </form>
+
+        </aside>
+
+        <!-- CONTENU PRINCIPAL -->
+        <main class="content">
+
+            <header>
+                <h1>Dashboard</h1>
+
+                <p>
+                    Bienvenue,
+                    <strong>{{ session.username }}</strong> !
+                </p>
+
+                <p>Gérez et suivez vos tâches informatiques.</p>
+            </header>
+
+            <!-- STATISTIQUES -->
+            <section class="stats">
+
+                <div class="stat-card">
+                    <h3>Total des tâches</h3>
+                    <p>{{ total }}</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>En cours</h3>
+                    <p>{{ in_progress }}</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Terminées</h3>
+                    <p>{{ completed }}</p>
+                </div>
+
+            </section>
+
+            <!-- AJOUT D'UNE TACHE -->
+            <section class="tasks" id="tasks">
+
+                <h2>Ajouter une tâche</h2>
+
+                <form action="{{ url_for('main.add_task') }}"
+                      method="POST">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <input
+                        type="text"
+                        name="title"
+                        placeholder="Titre de la tâche"
+                        maxlength="150"
+                        required
+                    >
+
+                    <textarea
+                        name="description"
+                        placeholder="Description de la tâche"
+                        maxlength="1000"
+                    ></textarea>
+
+                    <select name="priority">
+
+                        <option value="Basse">
+                            Priorité basse
+                        </option>
+
+                        <option value="Moyenne" selected>
+                            Priorité moyenne
+                        </option>
+
+                        <option value="Haute">
+                            Priorité haute
+                        </option>
+
+                    </select>
+
+                    <button type="submit">
+                        Ajouter la tâche
+                    </button>
+
+                </form>
+
+            </section>
+
+            <!-- LISTE DES TACHES -->
+            <section class="tasks">
+
+                <h2>Mes tâches</h2>
+
+                {% if tasks %}
+
+                    {% for task in tasks %}
+
+                        <div class="task-item">
+
+                            <div class="task-info">
+
+                                <h3>{{ task.title }}</h3>
+
+                                <p>
+                                    {{ task.description or "Aucune description" }}
+                                </p>
+
+                                <small>
+                                    Priorité : {{ task.priority }}
+                                </small>
+
+                                <p>
+                                    Statut : {{ task.status }}
+                                </p>
+
+                            </div>
+
+                            <!-- MODIFICATION DU STATUT -->
+                            <form
+                                action="{{ url_for('main.update_task_status', task_id=task.id) }}"
+                                method="POST"
+                            >
+
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
+
+                                <select name="status">
+
+                                    <option
+                                        value="En cours"
+                                        {% if task.status == "En cours" %}selected{% endif %}
+                                    >
+                                        En cours
+                                    </option>
+
+                                    <option
+                                        value="Terminée"
+                                        {% if task.status == "Terminée" %}selected{% endif %}
+                                    >
+                                        Terminée
+                                    </option>
+
+                                </select>
+
+                                <button type="submit">
+                                    Modifier le statut
+                                </button>
+
+                            </form>
+
+                            <!-- SUPPRESSION -->
+                            <form
+                                action="{{ url_for('main.delete_task', task_id=task.id) }}"
+                                method="POST"
+                            >
+
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
+
+                                <button
+                                    type="submit"
+                                    class="delete-btn"
+                                >
+                                    Supprimer
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <p>
+                        Aucune tâche disponible pour le moment.
+                    </p>
+
+                {% endif %}
+
+            </section>
+
+        </main>
+
+    </div>
+
+</body>
+</html>

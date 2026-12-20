@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SecureTask - Connexion</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <main class="content">
+
+        <section class="tasks">
+
+            <h1>Connexion</h1>
+
+            <p>Connectez-vous à votre espace SecureTask.</p>
+
+            <form action="{{ url_for('main.login') }}" method="POST">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <input
+                    type="email"
+                    name="email"
+                    placeholder="Adresse e-mail"
+                    required
+                >
+
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Mot de passe"
+                    required
+                >
+
+                <button type="submit">
+                    Se connecter
+                </button>
+
+            </form>
+
+            <p>
+                Vous n'avez pas de compte ?
+                <a href="{{ url_for('main.register') }}">
+                    Créer un compte
+                </a>
+            </p>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
+
