@@ -1,4 +1,4 @@
-name: Security
+name: DAST
 
 on:
   push:
@@ -9,63 +9,38 @@ permissions:
   contents: read
 
 jobs:
-  secrets:
-    name: Gitleaks (secrets)
+  zap:
+    name: OWASP ZAP (staging)
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Installer Gitleaks
+
+      - name: Démarrer l'application (staging)
         run: |
-          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.18.4/gitleaks_8.18.4_linux_x64.tar.gz | tar -xz gitleaks
-          ./gitleaks detect --source . --redact --report-format json --report-path gitleaks-report.json
+          docker compose up -d --build
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:5000/login > /dev/null && break
+            sleep 2
+          done
+          curl -sf http://localhost:5000/login > /dev/null
+
+      - name: Scan ZAP (baseline)
+        run: |
+          mkdir -p zap-out && chmod 777 zap-out
+          docker run --rm --network host \
+            -v "$PWD/zap-out:/zap/wrk:rw" \
+            ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py -t http://localhost:5000 \
+            -r zap-report.html -J zap-report.json -I
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: gitleaks-report
-          path: gitleaks-report.json
+          name: zap-dast-report
+          path: zap-out/
           if-no-files-found: ignore
 
-  sast:
-    name: Semgrep (SAST)
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Semgrep
-        run: |
-          pip install semgrep
-          semgrep scan --config p/python --config p/flask --json --output semgrep-report.json app
-          semgrep scan --config p/python --config p/flask app
-      - uses: actions/upload-artifact@v4
+      - name: Arrêter l'application
         if: always()
-        with:
-          name: semgrep-report
-          path: semgrep-report.json
-          if-no-files-found: ignore
-
-  sca:
-    name: Trivy (dépendances)
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v4
-      - name: Scan des dépendances
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          scan-type: fs
-          scanners: vuln
-          severity: HIGH,CRITICAL
-          format: json
-          output: trivy-report.json
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: trivy-report
-          path: trivy-report.json
-          if-no-files-found: ignore
+        run: docker compose down -v
