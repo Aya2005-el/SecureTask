@@ -49,7 +49,7 @@ jobs:
           path: semgrep-report.json
           if-no-files-found: ignore
 
-    sca:
+  sca:
     name: Trivy (dépendances)
     runs-on: ubuntu-latest
     continue-on-error: true
