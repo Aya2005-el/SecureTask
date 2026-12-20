@@ -1,8 +1,13 @@
 
 import sqlite3
 from pathlib import Path
+import os
 
-DATABASE = Path(__file__).resolve().parent.parent / "securetask.db"
+DATABASE = Path(os.environ.get(
+    "DATABASE_PATH",
+    Path(__file__).resolve().parent.parent / "securetask.db"
+))
+
 
 
 def get_db():
