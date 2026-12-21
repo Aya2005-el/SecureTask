@@ -31,7 +31,6 @@ jobs:
   image:
     name: Image (Trivy + SBOM)
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Build de l'image
@@ -41,6 +40,8 @@ jobs:
         with:
           image-ref: securetask:${{ github.sha }}
           severity: HIGH,CRITICAL
+          exit-code: "1"
+          ignore-unfixed: true
           format: json
           output: trivy-image-report.json
       - name: SBOM (Syft, CycloneDX)
