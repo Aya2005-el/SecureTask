@@ -28,3 +28,14 @@ jobs:
           name: checkov-report
           path: checkov-report.json
           if-no-files-found: error
+  terraform:
+    name: Terraform validate
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Terraform init et validate
+        run: |
+          IMG=hashicorp/terraform@sha256:18f9986038bbaf02cf49db9c09261c778161c51dcc7fb7e355ae8938459428cd
+          docker run --rm -v "$PWD/infra:/w" -w /w $IMG init -backend=false -input=false
+          docker run --rm -v "$PWD/infra:/w" -w /w $IMG validate
