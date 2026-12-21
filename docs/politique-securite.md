@@ -43,7 +43,7 @@ Les 5 alertes ZAP restantes sont de niveau informatif (notamment détection du f
 ## Limites identifiées
 
 - Semgrep, Checkov, Terraform validate et ZAP sont en mode alerte : ils ne bloquent pas la fusion.
-- Hadolint et Image (Trivy + SBOM) sont des checks requis sur main, en plus de CI build-test, Gitleaks et Trivy dépendances.
+- Image (Trivy + SBOM) est un check requis et bloquant sur main, en plus de CI build-test, Gitleaks et Trivy dépendances. Hadolint est aussi listé comme check requis, mais son job a continue-on-error : il reste en mode alerte et ne bloque jamais la fusion.
 - Le workflow Sign scanne l'image publiée (Trivy, HIGH/CRITICAL corrigibles) par son digest avant la signature : une image non conforme n'est pas signée (PR #20). Sign lui-même n'est pas un check requis, car il ne tourne que sur main.
 - Trivy image est filtré sur HIGH et CRITICAL avec ignore-unfixed : « 0 » signifie aucune vulnérabilité corrigible de ces niveaux.
 - Semgrep analyse uniquement le dossier app/.
