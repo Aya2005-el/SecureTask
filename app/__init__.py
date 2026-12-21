@@ -11,10 +11,12 @@ csrf = CSRFProtect()
 def create_app():
     app = Flask(__name__)
 
-    app.config["SECRET_KEY"] = os.environ.get(
-        "SECRET_KEY",
-        "dev-secret-key-change-before-deployment"
-    )
+    secret = os.environ.get("SECRET_KEY")
+    if not secret:
+        if os.environ.get("APP_ENV") == "production":
+            raise RuntimeError("SECRET_KEY manquante")
+        secret = "dev-only-" + os.urandom(16).hex()
+    app.config["SECRET_KEY"] = secret
 
     # Cookies de session durcis
     app.config["SESSION_COOKIE_HTTPONLY"] = True
