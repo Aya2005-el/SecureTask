@@ -24,3 +24,15 @@ CRITICAL : immédiat. HIGH : 7 jours. Autres : revue lors de la mise à jour heb
 
 ## Protection de la chaîne
 Branche `main` protégée, actions épinglées par SHA, permissions minimales par workflow, signature Cosign sans clé (OIDC), Dependabot hebdomadaire.
+
+## Résultat DAST (OWASP ZAP baseline)
+| Niveau | Avant correction | Après correction |
+|---|---|---|
+| High | 0 | 0 |
+| Medium | 1 | 0 |
+| Low | 4 | 0 |
+| Informational | 5 | 5 |
+
+Corrigé : CSP (form-action, base-uri), COEP, COOP, CORP, Permissions-Policy.
+
+Exceptions acceptées (Informational) : Authentication Request Identified, Session Management Response Identified, directives de mise en cache. Ce sont des constats d'observation, sans impact de sécurité.
