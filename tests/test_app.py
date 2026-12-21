@@ -66,3 +66,14 @@ def test_logout_requires_login():
 
     assert response.status_code == 302
     assert "/login" in response.location
+
+
+def test_security_headers():
+    app = create_app()
+    client = app.test_client()
+
+    response = client.get("/login")
+
+    assert "form-action" in response.headers["Content-Security-Policy"]
+    assert response.headers["Cross-Origin-Opener-Policy"] == "same-origin"
+    assert "Permissions-Policy" in response.headers
