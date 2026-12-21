@@ -21,6 +21,9 @@ jobs:
       - name: Installer les dépendances
         run: pip install -r requirements-dev.txt
 
+      - name: Lint (flake8)
+        run: flake8 app tests run.py --max-line-length=100
+
       - name: Tests unitaires
         run: python -m pytest -v
 
