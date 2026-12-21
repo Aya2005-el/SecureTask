@@ -47,3 +47,17 @@ Les 5 alertes ZAP restantes sont de niveau informatif (notamment détection du f
 - Trivy image est filtré sur HIGH et CRITICAL avec ignore-unfixed : « 0 » signifie aucune vulnérabilité corrigible de ces niveaux.
 - Semgrep analyse uniquement le dossier app/.
 - Checkov n'évalue aucune règle sur les ressources Terraform du fournisseur docker.
+## Métriques (9 fusions sur main, état au 21/12/2026)
+
+| Workflow | Durée moyenne | Min | Max |
+|---|---|---|---|
+| CI (référence sans contrôles de sécurité) | 27 s | 24 s | 34 s |
+| Security | 39 s | 30 s | 53 s |
+| IaC | 41 s | 36 s | 52 s |
+| Container | 44 s | 35 s | 68 s |
+| Sign | 57 s | 47 s | 80 s |
+| DAST | 94 s | 80 s | 120 s |
+
+Les workflows tournent en parallèle : la durée utile du pipeline complet est celle du plus long (DAST, environ 94 s), soit environ 1 min 10 s de plus que la CI seule. Échantillon de 9 runs par workflow ; la moyenne de Sign mélange des runs avant et après l'ajout du scan Trivy (PR #20).
+
+Délai de correction (création → fusion de la PR) : #16 1 min 44 s, #17 2 min 50 s, #18 1 min 33 s, #20 2 min 29 s, soit environ 2 min 5 s en moyenne. Ce délai ne comprend pas l'analyse du constat avant l'ouverture de la PR.
