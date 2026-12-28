@@ -1,0 +1,36 @@
+name: Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  security:
+    uses: ./.github/workflows/security.yml
+
+  iac:
+    uses: ./.github/workflows/iac.yml
+
+  container:
+    needs: [ci, security, iac]
+    uses: ./.github/workflows/container.yml
+
+  dast:
+    needs: container
+    uses: ./.github/workflows/dast.yml
+
+  sign:
+    needs: [container, dast]
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/sign.yml
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
